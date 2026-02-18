@@ -1,6 +1,125 @@
 // ==========================
 // Recipe Data
-// ==========================
+// ==========================const RecipeApp = (function () {
+const RecipeApp = (function () {
+
+    console.log("RecipeApp initializing...");
+
+    // -------------------------
+    // PRIVATE VARIABLES
+    // -------------------------
+    const recipes = [
+        {
+            id: 1,
+            title: "Pasta",
+            difficulty: "Easy",
+            ingredients: ["Pasta", "Salt", "Tomato"],
+            steps: [
+                "Boil water",
+                {
+                    text: "Prepare Sauce",
+                    substeps: [
+                        "Heat oil",
+                        "Add tomato",
+                        "Add masala"
+                    ]
+                },
+                "Mix and serve"
+            ]
+        }
+    ];
+
+    // -------------------------
+    // RECURSIVE FUNCTION
+    // -------------------------
+    const renderSteps = (steps) => {
+        let html = "<ol>";
+
+        steps.forEach(step => {
+            if (typeof step === "string") {
+                html += `<li>${step}</li>`;
+            } else {
+                html += `<li>${step.text}`;
+                html += renderSteps(step.substeps);
+                html += `</li>`;
+            }
+        });
+
+        html += "</ol>";
+        return html;
+    };
+
+    // -------------------------
+    // CREATE CARD
+    // -------------------------
+    const createRecipeCard = (recipe) => {
+        return `
+            <div class="card">
+                <h3>${recipe.title}</h3>
+
+                <button class="toggle-btn" data-id="${recipe.id}" data-type="steps">
+                    Show Steps
+                </button>
+
+                <button class="toggle-btn" data-id="${recipe.id}" data-type="ingredients">
+                    Show Ingredients
+                </button>
+
+                <div class="steps-container" id="steps-${recipe.id}">
+                    ${renderSteps(recipe.steps)}
+                </div>
+
+                <div class="ingredients-container" id="ingredients-${recipe.id}">
+                    <ul>
+                        ${recipe.ingredients.map(i => `<li>${i}</li>`).join("")}
+                    </ul>
+                </div>
+            </div>
+        `;
+    };
+
+    // -------------------------
+    // RENDER ALL RECIPES
+    // -------------------------
+    const renderRecipes = () => {
+        const container = document.querySelector(".recipes-container");
+        container.innerHTML = recipes.map(createRecipeCard).join("");
+    };
+
+    // -------------------------
+    // EVENT DELEGATION
+    // -------------------------
+    const setupEventListeners = () => {
+        document.querySelector(".recipes-container")
+            .addEventListener("click", (e) => {
+
+                if (!e.target.classList.contains("toggle-btn")) return;
+
+                const id = e.target.dataset.id;
+                const type = e.target.dataset.type;
+
+                const container = document.getElementById(`${type}-${id}`);
+                container.classList.toggle("visible");
+
+                e.target.textContent =
+                    container.classList.contains("visible")
+                        ? `Hide ${type}`
+                        : `Show ${type}`;
+            });
+    };
+
+    // -------------------------
+    // PUBLIC INIT FUNCTION
+    // -------------------------
+    const init = () => {
+        renderRecipes();
+        setupEventListeners();
+        console.log("RecipeApp ready!");
+    };
+
+    return { init };
+
+})();
 
 const recipes = [
   { id: 1, title: "Spaghetti Carbonara", time: 25, difficulty: "easy", description: "Classic Italian pasta with eggs and cheese.", category: "pasta" },
@@ -130,3 +249,7 @@ sortButtons.forEach(btn => {
 });
 
 updateDisplay();
+
+document.addEventListener("DOMContentLoaded", RecipeApp.init);
+
+

@@ -93,3 +93,32 @@ main {
   background: #f8d7da;
   color: #721c24;
 }
+
+.controls {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.controls button {
+  padding: 8px 12px;
+  margin-right: 8px;
+  border: none;
+  background-color: #eee;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.controls button.active {
+  background-color: #ff7043;
+  color: white;
+}
+
+.steps-container,
+.ingredients-container {
+    display: none;
+}
+
+.visible {
+    display: block;
+}
