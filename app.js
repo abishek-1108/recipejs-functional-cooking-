@@ -55,3 +55,78 @@ const renderRecipes = (recipesArray) => {
 // ==========================
 
 renderRecipes(recipes);
+
+let currentFilter = "all";
+let currentSort = "none";
+
+const filterButtons = document.querySelectorAll("[data-filter]");
+const sortButtons = document.querySelectorAll("[data-sort]");
+
+const applyFilter = (recipes, filterType) => {
+  switch (filterType) {
+    case "easy":
+      return recipes.filter(r => r.difficulty === "easy");
+
+    case "medium":
+      return recipes.filter(r => r.difficulty === "medium");
+
+    case "hard":
+      return recipes.filter(r => r.difficulty === "hard");
+
+    case "quick":
+      return recipes.filter(r => r.time < 30);
+
+    default:
+      return recipes;
+  }
+};
+
+const applySort = (recipes, sortType) => {
+  const copy = [...recipes];
+
+  switch (sortType) {
+    case "name":
+      return copy.sort((a, b) => a.title.localeCompare(b.title));
+
+    case "time":
+      return copy.sort((a, b) => a.time - b.time);
+
+    default:
+      return recipes;
+  }
+};
+
+const updateDisplay = () => {
+  let result = applyFilter(recipes, currentFilter);
+  result = applySort(result, currentSort);
+
+  renderRecipes(result);
+};
+
+const updateActiveButtons = () => {
+  filterButtons.forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.filter === currentFilter);
+  });
+
+  sortButtons.forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.sort === currentSort);
+  });
+};
+
+filterButtons.forEach(btn => {
+  btn.addEventListener("click", e => {
+    currentFilter = e.target.dataset.filter;
+    updateActiveButtons();
+    updateDisplay();
+  });
+});
+
+sortButtons.forEach(btn => {
+  btn.addEventListener("click", e => {
+    currentSort = e.target.dataset.sort;
+    updateActiveButtons();
+    updateDisplay();
+  });
+});
+
+updateDisplay();
